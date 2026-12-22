@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Visceral Current | Unified System</title>
+    <style>
+        :root {
+            --bg: #050a0f;
+            --card: rgba(15, 23, 42, 0.72);
+            --card-border: rgba(0, 229, 255, 0.18);
+            --cyan: #00e5ff;
+            --purple: #a855f7;
+            --gold: #d4af37;
+            --red: #f43f5e;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.09), transparent 45%);
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(5, 10, 15, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+        }
+        .brand-row {
+            max-width: 1200px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+        .logo-badge {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--gold);
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .logo-badge span {
+            transform: rotate(-45deg);
+            color: var(--gold);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+        .status-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.65rem;
+            color: var(--cyan);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        nav.tabs {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 10px;
+        }
+        nav.tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            touch-action: manipulation;
+        }
+        .tab-btn.active {
+            background: rgba(0, 229, 255, 0.12);
+            border-color: rgba(0, 229, 255, 0.45);
+            color: var(--cyan);
+        }
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px max(16px, env(safe-area-inset-right)) max(80px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        }
+        .view { display: none; animation: fadeIn 0.35s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.98rem;
+            max-width: 680px;
+            margin-bottom: 24px;
+        }
+        .glass {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 22px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+        /* Forms */
+        label {
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--cyan);
+            margin-bottom: 6px;
+        }
+        input, select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 16px; /* Prevents auto-zoom on iOS Safari */
+            margin-bottom: 14px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input:focus, select:focus { border-color: var(--cyan); }
+        .date-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--cyan), #3b82f6);
+            color: #050a0f;
+            border: none;
+            padding: 13px 18px;
+            border-radius: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn-ghost.active { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, 0.12); }
+
+        /* Result Card */
+        .metric-box {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .metric-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+        .metric-val { font-size: 1.25rem; font-weight: 800; color: var(--cyan); margin-top: 4px; }
+
+        /* 9 Realms Cards */
+        .realm-card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: border-color 0.25s ease, transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+        }
+        .realm-card:active { transform: scale(0.99); }
+        .realm-card.stage-1 { border-color: rgba(244, 63, 94, 0.55); background: rgba(76, 5, 25, 0.45); }
+        .realm-card.stage-2 { border-color: rgba(0, 229, 255, 0.6); background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(88, 28, 135, 0.35)); }
+        .stage-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .stage-0 .stage-tag { color: var(--gold); }
+        .stage-1 .stage-tag { color: #fb7185; }
+        .stage-2 .stage-tag { color: var(--cyan); }
+        .realm-card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; color: #fff; }
+        .realm-card p { font-size: 0.86rem; color: #cbd5e1; }
+        .tap-hint {
+            margin-top: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.65rem;
+            color: var(--cyan);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* 81 Matrix */
+        .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            gap: 6px;
+        }
+        @media (max-width: 900px) {
+            .matrix-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .matrix-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .node-cell {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s ease;
+        }
+        .node-cell:hover, .node-cell:active {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.14);
+        }
+        .node-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; color: var(--gold); font-weight: 700; }
+        .node-name { font-size: 0.7rem; color: #e2e8f0; margin-top: 4px; font-weight: 600; word-break: break-word; }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 12, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            border-radius: 18px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 24px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 1.6rem;
+            line-height: 1;
+            padding: 4px 8px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .formula {
+            font-family: "Times New Roman", Georgia, serif;
+            font-style: italic;
+            font-size: clamp(1.3rem, 3.2vw, 2rem);
+            text-align: center;
+            color: #fff;
+            padding: 18px 10px;
+            background: rgba(0, 0, 0, 0.42);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 12px 0;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
+        th { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        footer {
+            text-align: center;
+            padding: 28px max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .footer-link { color: var(--gold); cursor: pointer; text-decoration: underline; background: none; border: none; font: inherit; touch-action: manipulation; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-row">
+            <div class="logo">
+                <div class="logo-badge"><span>VC</span></div>
+                <span>Visceral Current</span>
+            </div>
+            <div class="status-pill" id="active-status">Zero Point Active</div>
+        </div>
+        <nav class="tabs" id="nav-tabs">
+            <button type="button" class="tab-btn active" data-tab="mirror">1. The Mirror</button>
+            <button type="button" class="tab-btn" data-tab="realms">2. 9 Realms</button>
+            <button type="button" class="tab-btn" data-tab="matrix">3. 81-Node Matrix</button>
+            <button type="button" class="tab-btn" data-tab="bridge">4. Archetypes &amp; Comms</button>
+            <button type="button" class="tab-btn" data-tab="synergy">5. Synergy &amp; Math</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- TAB 1: THE MIRROR (UNIVERSAL ENTRY) -->
+        <section class="view active" id="view-mirror">
+            <h1>Enter at the Center</h1>
+            <p class="subtitle">Before you strategize with the world, map your own baseline. Enter your coordinates below to reveal your primary Life Path archetype, Zodiac lens, and optimal entry node inside the 81-Node Matrix.</p>
+
+            <div class="grid grid-2">
+                <div class="glass">
+                    <form id="mirror-form">
+                        <label for="user-name">Designation / First Name</label>
+                        <input id="user-name" type="text" placeholder="Optional — how should we address you?">
+
+                        <label>Birthdate (MM / DD / YYYY)</label>
+                        <div class="date-row">
+                            <input id="dob-mm" type="number" inputmode="numeric" min="1" max="12" placeholder="MM" required>
+                            <input id="dob-dd" type="number" inputmode="numeric" min="1" max="31" placeholder="DD" required>
+                            <input id="dob-yyyy" type="number" inputmode="numeric" min="1900" max="2026" placeholder="YYYY" required>
+                        </div>
+
+                        <label for="user-roots">Cultural / Family Roots or Key Word (Optional)</label>
+                        <input id="user-roots" type="text" placeholder="e.g., resilience, builder, Montana, curiosity...">
+
+                        <button type="submit" class="btn-primary">Calibrate My Baseline</button>
+                    </form>
+                </div>
+
+                <div class="glass" id="mirror-output">
+                    <h3 style="margin-bottom: 6px;">Your Living Baseline</h3>
+                    <p style="font-size: 0.85rem; color: var(--muted);">Complete your coordinates to unlock your personalized starting point. Nothing leaves your device.</p>
+                    <div class="metric-box">
+                        <div class="metric-label">Archetype &amp; Life Path</div>
+                        <div class="metric-val" id="out-archetype">—</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Zodiac Strategy Lens</div>
+                        <div class="metric-val" id="out-zodiac">—</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Optimal Entry Point</div>
+                        <div class="metric-val" id="out-entry">—</div>
+                    </div>
+                    <div id="out-insight" style="margin-top: 14px; font-size: 0.86rem; color: #cbd5e1;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: THE 9 REALMS -->
+        <section class="view" id="view-realms">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:18px;">
+                <div>
+                    <h1>The 9 Realms</h1>
+                    <p class="subtitle" style="margin-bottom:0;">Tap any card to cycle through all three states: <strong>Duality</strong> (the tension), <strong>Power Leak</strong> (where energy bleeds in Force), and <strong>Mastery</strong> (the balanced pivot).</p>
+                </div>
+                <button type="button" class="btn-ghost" id="toggle-all-realms">Flip All to Mastery</button>
+            </div>
+            <div class="grid grid-3" id="realms-container"></div>
+        </section>
+
+        <!-- TAB 3: THE 81-NODE MATRIX -->
+        <section class="view" id="view-matrix">
+            <h1>The 81-Node Strategy Matrix</h1>
+            <p class="subtitle">Nine historical realms × nine tactical nodes. Filter by realm or tap any node to open its Thesis, Antithesis, and Synthesis protocol.</p>
+            <div class="filter-row" id="matrix-filters"></div>
+            <div class="matrix-grid" id="matrix-container"></div>
+        </section>
+
+        <!-- TAB 4: ARCHETYPES & GENERATIONAL BRIDGE -->
+        <section class="view" id="view-bridge">
+            <h1>The Communication Bridge</h1>
+            <p class="subtitle">Self-awareness scales when you understand how other minds receive information—balancing clarity, warmth, historical grounding, and curiosity across every generation alive today.</p>
+
+            <div class="glass" style="margin-bottom: 20px; overflow-x: auto;">
+                <h3 style="margin-bottom: 8px; color: var(--gold);">Generational Translation Layer</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Generation</th>
+                            <th>Default Style</th>
+                            <th>How Visceral Current Connects</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Silent &amp; Boomers</strong><br><span style="color:var(--muted);font-size:0.75rem;">1928–1964</span></td><td>Direct, structured, values proven track records.</td><td>Lead with immovable historical roots (Stoicism, classic strategy) and clear structure.</td></tr>
+                        <tr><td><strong>Gen X</strong><br><span style="color:var(--muted);font-size:0.75rem;">1965–1980</span></td><td>Independent, pragmatic, allergic to hype.</td><td>Cut the fluff. Show cause-and-effect math and honest risk/friction upfront.</td></tr>
+                        <tr><td><strong>Millennials</strong><br><span style="color:var(--muted);font-size:0.75rem;">1981–1996</span></td><td>Collaborative, transparent, values the "why."</td><td>Co-create instead of lecturing. Make frameworks interactive and clear.</td></tr>
+                        <tr><td><strong>Gen Z</strong><br><span style="color:var(--muted);font-size:0.75rem;">1997–2012</span></td><td>Visual, authentic, fast micro-feedback.</td><td>Bite-sized cards, dynamic visuals, instant takeaways, zero corporate jargon.</td></tr>
+                        <tr><td><strong>Gen Alpha</strong><br><span style="color:var(--muted);font-size:0.75rem;">2013–2024</span></td><td>Interactive, gamified, curiosity-driven.</td><td>Treat the 81-Node Matrix like an explorable maze with immediate feedback.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="glass">
+                <h3 style="margin-bottom: 10px; color: var(--cyan);">12 Zodiac Personality Lenses (Quick Strategy)</h3>
+                <div class="grid grid-3" id="zodiac-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 5: SYNERGY CHARTER & MATH -->
+        <section class="view" id="view-synergy">
+            <h1>Synergy, Not Takeover</h1>
+            <p class="subtitle">Traditional consulting often charges tens of thousands to talk <em>at</em> clients, hand over cookie-cutter decks, and build dependency. Visceral Current flips that model.</p>
+
+            <div class="grid grid-3" style="margin-bottom: 22px;">
+                <div class="glass">
+                    <div class="stage-tag" style="color: var(--cyan);">Principle 01</div>
+                    <h3 style="margin-bottom: 6px;">Team Effort</h3>
+                    <p style="font-size: 0.86rem; color: #cbd5e1;">You keep the steering wheel. We map your terrain together and build systems you actually own—never taking over your identity or mission.</p>
+                </div>
+                <div class="glass">
+                    <div class="stage-tag" style="color: var(--gold);">Principle 02</div>
+                    <h3 style="margin-bottom: 6px;">Open Methods</h3>
+                    <p style="font-size: 0.86rem; color: #cbd5e1;">No black-box buzzwords. Every recommendation traces back to verifiable psychology, history, systems thinking, or clear math you can inspect.</p>
+                </div>
+                <div class="glass">
+                    <div class="stage-tag" style="color: var(--purple);">Principle 03</div>
+                    <h3 style="margin-bottom: 6px;">Built to Outgrow</h3>
+                    <p style="font-size: 0.86rem; color: #cbd5e1;">True success isn't perpetual billing—it's a self-sustaining partner who grows strong enough to expand their own network.</p>
+                </div>
+            </div>
+
+            <div class="glass">
+                <h3 style="margin-bottom: 10px;">The Core Equations</h3>
+                <div class="metric-label">I. Area of Impact</div>
+                <div class="formula">A = &int;<sub>p</sub><sup>o</sup> (&nu; &middot; &phi;) dt = &infin;</div>
+                <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 16px;">Integrating your Past (<em>p</em>) into your Origin (<em>o</em>) by multiplying Visceral Truth (<em>&nu;</em>) with Phase Shifts (<em>&phi;</em>) over time turns setbacks into compounding momentum.</p>
+
+                <div class="metric-label">II. Infinite Sum of Success</div>
+                <div class="formula">S = lim<sub>t&rarr;&infin;</sub> &Sigma;<sub>n=1</sub><sup>&infin;</sup> (P &middot; C) / &phi;<sup>n</sup></div>
+                <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 16px;">Purpose (<em>P</em>) multiplied by Connection (<em>C</em>), refined through volatility (<em>&phi;</em>) over time.</p>
+
+                <div class="metric-label">III. Frequency &amp; Timing</div>
+                <div class="formula">V(t) = A sin(2&pi;ft + &phi;)</div>
+                <p style="font-size: 0.84rem; color: var(--muted);">Every situation has an Amplitude (intensity), Frequency (resonance), and Phase Shift (timing). Adjust the pivot before applying force.</p>
+            </div>
+        </section>
+
+        <!-- OPTIONAL FOUNDER PAGE -->
+        <section class="view" id="view-founder">
+            <h1>Founder's Spec</h1>
+            <p class="subtitle">The main system belongs to every user who enters at the center. This optional page is reserved for the origin notes, specs, and timeline behind the architecture.</p>
+            <div class="glass">
+                <p style="font-size: 0.9rem; color: #cbd5e1;">Ready whenever you want to populate your full founder specs, origin timeline, and research credits—kept separate so new users experience the maze through their own mirror first.</p>
+                <div style="margin-top: 16px;">
+                    <button type="button" class="btn-ghost" data-jump="mirror">Return to The Mirror</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL FOR 81-NODE MATRIX -->
+    <div class="modal-backdrop" id="node-modal">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="modal-close">&times;</button>
+            <div class="stage-tag" id="modal-realm" style="color: var(--gold);"></div>
+            <h2 id="modal-title" style="margin-bottom: 14px; font-size: 1.5rem;"></h2>
+            <div class="metric-box">
+                <div class="metric-label">1. Thesis (The Friction)</div>
+                <div id="modal-thesis" style="font-size: 0.88rem; margin-top: 4px;"></div>
+            </div>
+            <div class="metric-box">
+                <div class="metric-label">2. Antithesis (The Phase Shift)</div>
+                <div id="modal-anti" style="font-size: 0.88rem; margin-top: 4px;"></div>
+            </div>
+            <div class="metric-box" style="border-color: rgba(0, 229, 255, 0.35);">
+                <div class="metric-label" style="color: var(--cyan);">3. Synthesis (Actionable Vector)</div>
+                <div id="modal-synth" style="font-size: 0.88rem; margin-top: 4px; color: #fff;"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Visceral Current &bull; Balanced Strategy &middot; Infinite Potential &bull;
+        <button type="button" class="footer-link" id="open-founder">Founder's Spec</button>
+    </footer>
+
+    <script>
+        (function() {
+            // --- NAVIGATION ---
+            const tabs = document.querySelectorAll('.tab-btn');
+            const views = document.querySelectorAll('.view');
+            function showTab(id) {
+                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+                views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            tabs.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+            document.getElementById('open-founder').addEventListener('click', () => showTab('founder'));
+            document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => showTab(el.dataset.jump)));
+
+            // --- HTML ESCAPE HELPER (XSS prevention) ---
+            function esc(str) {
+                return String(str).replace(/[&<>"']/g, s => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[s]));
+            }
+
+            // --- TAB 1: THE MIRROR ---
+            const LIFE_PATH_MAP = {
+                1: { title: "The Kinetic Seed (Creator)", realm: "Realm 1: Origin", node: "01", note: "Lead with clarity and self-starter momentum. Avoid isolating yourself." },
+                2: { title: "The Harmonizer (Diplomat)", realm: "Realm 2: Flow", node: "10", note: "Bridge opposing sides through empathy. Protect your boundaries." },
+                3: { title: "The Broadcaster (Communicator)", realm: "Realm 3: Tension", node: "19", note: "Turn insight into clear stories and creative signal." },
+                4: { title: "The Foundation (Architect)", realm: "Realm 4: Symmetry", node: "28", note: "Build systems that last. Balance rigor with adaptability." },
+                5: { title: "The Phase Shifter (Explorer)", realm: "Realm 5: Seeking", node: "37", note: "Thrive in pivots and novelty. Anchor freedom with one steady habit." },
+                6: { title: "The Visionary (Steward)", realm: "Realm 6: Logic", node: "46", note: "Serve your community without carrying everyone else's weight." },
+                7: { title: "The Analyst (Seeker)", realm: "Realm 7: Phase Shift", node: "55", note: "Synthesize depth and pattern. Pair reflection with real-world action." },
+                8: { title: "The Executive (Powerhouse)", realm: "Realm 8: Connection", node: "64", note: "Direct large-scale leverage with integrity and composure." },
+                9: { title: "The Integrator (Humanitarian)", realm: "Realm 9: Zero Point", node: "73", note: "Unify lessons across cycles and share the map generously." }
+            };
+
+            const ZODIAC_DATA = [
+                { name: "Aries", trait: "Direct ignition — best moved by clear challenges and speed." },
+                { name: "Taurus", trait: "Steady anchor — values reliability, tangible results, and trust." },
+                { name: "Gemini", trait: "Pattern connector — thrives on curiosity, dialogue, and options." },
+                { name: "Cancer", trait: "Protective core — moved by loyalty, safety, and emotional honesty." },
+                { name: "Leo", trait: "Radiant driver — responds to respect, creative pride, and vision." },
+                { name: "Virgo", trait: "Precision tuner — energized by clarity, craft, and clean systems." },
+                { name: "Libra", trait: "Equilibrium seeker — balances perspectives and values fairness." },
+                { name: "Scorpio", trait: "Deep strategist — respects candor, depth, and earned trust." },
+                { name: "Sagittarius", trait: "Horizon finder — needs meaning, big ideas, and room to explore." },
+                { name: "Capricorn", trait: "Long-game builder — focused on durability, proof, and structure." },
+                { name: "Aquarius", trait: "Systems rebel — drawn to originality, networks, and future tech." },
+                { name: "Pisces", trait: "Intuitive synthesizer — picks up subtle dynamics and big-picture flow." }
+            ];
+
+            function getZodiac(m, d) {
+                const cutoffs = [20, 19, 21, 20, 21, 21, 23, 23, 23, 22, 20, 19];
+                const names = ["Capricorn","Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn"];
+                return d < cutoffs[m - 1] ? names[m - 1] : names[m];
+            }
+
+            function calcLifePath(m, d, y) {
+                const sum = str => str.split('').reduce((a, b) => a + parseInt(b, 10), 0);
+                let total = sum(String(m)) + sum(String(d)) + sum(String(y));
+                while (total > 9) total = sum(String(total));
+                return total || 9;
+            }
+
+            document.getElementById('mirror-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const name = document.getElementById('user-name').value.trim() || "Seeker";
+                const m = parseInt(document.getElementById('dob-mm').value, 10);
+                const d = parseInt(document.getElementById('dob-dd').value, 10);
+                const y = parseInt(document.getElementById('dob-yyyy').value, 10);
+                const roots = document.getElementById('user-roots').value.trim();
+
+                if (isNaN(m) || isNaN(d) || isNaN(y) || m < 1 || m > 12 || d < 1 || d > 31) return;
+
+                const lp = calcLifePath(m, d, y);
+                const info = LIFE_PATH_MAP[lp];
+                const zName = getZodiac(m, d);
+                const zObj = ZODIAC_DATA.find(z => z.name === zName);
+
+                document.getElementById('out-archetype').textContent = `Path ${lp} — ${info.title}`;
+                document.getElementById('out-zodiac').textContent = zName;
+                document.getElementById('out-entry').textContent = `${info.realm} · Node ${info.node}`;
+                document.getElementById('out-insight').innerHTML =
+                    `<strong>${esc(name)}</strong>, start at <strong>Node ${info.node}</strong>. ${info.note} ` +
+                    `As a <strong>${zName}</strong> lens: ${zObj.trait}` +
+                    (roots ? `<br><br><em>Root anchor noted:</em> "${esc(roots)}" — carry this word as your compass through the 9 Realms.` : '');
+                document.getElementById('active-status').textContent = `Path ${lp} · ${zName}`;
+            });
+
+            // --- TAB 2: 9 REALMS ---
+            const REALMS = [
+                { id: 1, name: "Origin", dual: "Past vs. Potential", leak: "Being paralyzed by old labels instead of treating history as data.", mastery: "Impeccability: own your starting line as the Zero Point." },
+                { id: 2, name: "Flow", dual: "Force vs. Fluidity", leak: "Burnout from chasing outcomes through pure friction.", mastery: "Directed Momentum: align energy where leverage multiplies." },
+                { id: 3, name: "Tension", dual: "Ego vs. Structure", leak: "Comparison traps and fragile solo systems.", mastery: "Resilient Networks: every node carries weight and backs up the whole." },
+                { id: 4, name: "Symmetry", dual: "Debt vs. Credit", leak: "Waiting for perfection while momentum decays.", mastery: "Balanced Tempo: harmonize past lessons with future pacing." },
+                { id: 5, name: "Seeking", dual: "Logic vs. Instinct", leak: "Ignoring clear signals because they aren't on a spreadsheet yet.", mastery: "Whole-Mind Sight: pair sharp analysis with calibrated intuition." },
+                { id: 6, name: "Logic", dual: "Regret vs. Anxiety", leak: "Living in a timeline that isn't happening right now.", mastery: "The Eternal Now: apply clear principles to the present move." },
+                { id: 7, name: "Phase Shift", dual: "Resistance vs. Pivot", leak: "Treating setbacks as endings instead of course corrections.", mastery: "Alchemical Pivot: convert volatility into launch velocity." },
+                { id: 8, name: "Connection", dual: "Me vs. Them", leak: "Letting rivalry or toxic circles dictate your standards.", mastery: "Synergy: build alliances where everyone compounds together." },
+                { id: 9, name: "Zero Point", dual: "Fear vs. Sovereignty", leak: "Waiting on outside permission to define your worth.", mastery: "Self-Sustaining Legacy: build value that outlasts the moment." }
+            ];
+
+            const realmsContainer = document.getElementById('realms-container');
+            let allMastery = false;
+
+            REALMS.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'realm-card stage-0';
+                card.dataset.stage = '0';
+                const renderCard = s => {
+                    card.className = `realm-card stage-${s}`;
+                    if (s === 0) {
+                        card.innerHTML = `<div><span class="stage-tag">Realm 0${r.id} · Duality</span><h3>${r.name}</h3><p>${r.dual}</p></div><div class="tap-hint">Tap to inspect Power Leak &rarr;</div>`;
+                    } else if (s === 1) {
+                        card.innerHTML = `<div><span class="stage-tag">Realm 0${r.id} · Force (&lt;200)</span><h3>Power Leak</h3><p>${r.leak}</p></div><div class="tap-hint" style="color:#fb7185;">Tap to unlock Mastery &rarr;</div>`;
+                    } else {
+                        card.innerHTML = `<div><span class="stage-tag">Realm 0${r.id} · Power (&gt;200)</span><h3>Mastery State</h3><p>${r.mastery}</p></div><div class="tap-hint">Tap to reset &circlearrowleft;</div>`;
+                    }
+                };
+                renderCard(0);
+                card.addEventListener('click', () => {
+                    const next = (parseInt(card.dataset.stage, 10) + 1) % 3;
+                    card.dataset.stage = String(next);
+                    renderCard(next);
+                });
+                card._render = renderCard;
+                realmsContainer.appendChild(card);
+            });
+
+            document.getElementById('toggle-all-realms').addEventListener('click', e => {
+                allMastery = !allMastery;
+                const target = allMastery ? 2 : 0;
+                document.querySelectorAll('.realm-card').forEach(c => {
+                    c.dataset.stage = String(target);
+                    c._render(target);
+                });
+                e.target.textContent = allMastery ? "Reset All to Duality" : "Flip All to Mastery";
+            });
+
+            // --- TAB 3: 81-NODE MATRIX ---
+            const MATRIX_REALMS = [
+                { id: "I", name: "Crucible", source: "Sun Tzu — The Art of War", nodes: ["Calculations", "Waging War", "Strategic Attack", "Dispositions", "Momentum", "Weak & Strong", "Maneuvering", "Tactical Variation", "Terrain"] },
+                { id: "II", name: "Martial Root", source: "Musashi — Book of Five Rings", nodes: ["Earth", "Water", "Fire", "Wind", "Void", "The Gaze", "Timing", "Stance", "Execution"] },
+                { id: "III", name: "Formless Flow", source: "Lao Tzu — Tao Te Ching", nodes: ["The Nameless", "Yin & Yang", "Empty Vessel", "Water's Way", "Simplicity", "Non-Contention", "Uncarved Block", "Return to Root", "Quiet Virtue"] },
+                { id: "IV", name: "Sovereign Mind", source: "Marcus Aurelius — Meditations", nodes: ["Perception", "Logos", "Amor Fati", "Duty", "Memento Mori", "Inner Citadel", "Objective View", "Control of Will", "Cosmic City"] },
+                { id: "V", name: "Power Theater", source: "Machiavelli — The Prince", nodes: ["Realpolitik", "Virtù", "Fortuna", "Respect & Fear", "Fox & Lion", "Optics", "Necessity", "Alliances", "New Order"] },
+                { id: "VI", name: "Hermetic Law", source: "The Kybalion", nodes: ["Mentalism", "Correspondence", "Vibration", "Polarity", "Rhythm", "Cause & Effect", "Gender", "Transmutation", "The All"] },
+                { id: "VII", name: "Depth Matrix", source: "Carl Jung — Depth Psychology", nodes: ["Persona", "Shadow", "Integration", "The Self", "Archetypes", "Synchronicity", "Collective", "Individuation", "Symbols"] },
+                { id: "VIII", name: "Temporal Weave", source: "I Ching — Cycles of Change", nodes: ["Creative", "Receptive", "Arousing", "Abysmal", "Stillness", "Gentle Wind", "Clinging Fire", "Joyous Lake", "Pivot"] },
+                { id: "IX", name: "Architect", source: "Visceral Current Codex", nodes: ["Phase Shift", "Cybernetics", "Navigation", "Probability", "Balance", "Leverage", "Iteration", "Horizon", "Eternal Now"] }
+            ];
+
+            const filtersEl = document.getElementById('matrix-filters');
+            const matrixEl = document.getElementById('matrix-container');
+            let currentRealmFilter = 'All';
+
+            function renderMatrix() {
+                matrixEl.innerHTML = '';
+                let globalNum = 0;
+                MATRIX_REALMS.forEach(realm => {
+                    realm.nodes.forEach(nodeTitle => {
+                        globalNum++;
+                        if (currentRealmFilter !== 'All' && currentRealmFilter !== realm.id) return;
+                        const cell = document.createElement('div');
+                        cell.className = 'node-cell';
+                        cell.innerHTML = `<div class="node-num">${String(globalNum).padStart(2, '0')}</div><div class="node-name">${nodeTitle}</div>`;
+                        const numSnap = globalNum;
+                        cell.addEventListener('click', () => openModal(numSnap, nodeTitle, realm));
+                        matrixEl.appendChild(cell);
+                    });
+                });
+            }
+
+            ['All', ...MATRIX_REALMS.map(r => r.id)].forEach(f => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-ghost' + (f === 'All' ? ' active' : '');
+                btn.textContent = f === 'All' ? 'All 81' : `Realm ${f}`;
+                btn.addEventListener('click', () => {
+                    currentRealmFilter = f;
+                    document.querySelectorAll('#matrix-filters .btn-ghost').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderMatrix();
+                });
+                filtersEl.appendChild(btn);
+            });
+            renderMatrix();
+
+            // Modal
+            const modal = document.getElementById('node-modal');
+            function openModal(num, title, realm) {
+                document.getElementById('modal-realm').textContent = `Node ${String(num).padStart(2, '0')} · Realm ${realm.id}: ${realm.name} (${realm.source})`;
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-thesis').textContent = `Identify where "${title}" is currently creating friction or blind spots in your work, community, or mindset.`;
+                document.getElementById('modal-anti').textContent = `Apply a deliberate Phase Shift (φ) guided by ${realm.source}—step out of reactive Force before making your move.`;
+                document.getElementById('modal-synth').textContent = `Convert "${title}" into one small, verifiable action today that compounds your Area of Impact without draining your center.`;
+                modal.classList.add('open');
+            }
+            document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+            modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+
+            // --- TAB 4: ZODIAC LENSES ---
+            const zContainer = document.getElementById('zodiac-container');
+            ZODIAC_DATA.forEach(z => {
+                const box = document.createElement('div');
+                box.className = 'metric-box';
+                box.style.marginTop = '0';
+                box.innerHTML = `<div class="metric-label" style="color:var(--gold);">${z.name}</div><div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">${z.trait}</div>`;
+                zContainer.appendChild(box);
+            });
+        })();
+    </script>
+</body>
+</html>
